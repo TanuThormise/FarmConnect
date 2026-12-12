@@ -52,7 +52,7 @@ export const updateAvailability = async (req, res) => {
         if (!["available", "unavailable"].includes(status)) {
             return res.status(400).json({ message: "invalid availablility status" });
         }
-        const result = await pool.query(`insert into worker_availability (worker_id,available_date,status) select id,current_date,$1 from workers_profiles where user_id=$2,on conflict (worker_id,available_date) do update set status=excluded_status returning *`, [status, userId]);
+        const result = await pool.query(`insert into worker_availability (worker_id,available_date,status) select id,current_date,$1 from worker_profiles where user_id=$2 on conflict (worker_id,available_date) do update set status=EXCLUDED.status returning *`, [status, userId]);
         if (result.rows.length == 0) {
             return res.status(404).json({ message: "worker not found" });
         }
@@ -66,7 +66,7 @@ export const getAvailability = async (req, res) => {
     try {
         const userId = req.user.id;
         const result = await pool.query(`select worker_availability.status,worker_availability.available_date from worker_availability inner join worker_profiles on worker_availability.worker_id=worker_profiles.id where worker_profiles.user_id=$1 and worker_availability.available_date=current_date`, [userId]);
-        return res.status(200).json({ availability: result.rows[0] || null });
+        return res.status(200).json({ availability: result.rows[0] || {status:"Unavailable"} });
     } catch (error) {
         console.log("get availability error", error.message);
         return res.status(500).json({

@@ -2,10 +2,12 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from 'react';
 import { getWorkerProfile } from "../services/WorkerServices.js";
 import WorkerProfile from '../components/WorkerProfile.jsx';
+import AvailabilityCard from "../components/AvaibilityCard.jsx";
 function WorkerDashboard() {
     const [worker, setWorker] = useState(null);
     const [loading, setLoading] = useState(null);
     const [error, setError] = useState(null);
+    const [showAvailability, setShowAvailability] = useState(false);
     const [showProfile, setShowProfile] = useState(false);
     useEffect(() => {
         const fetchWorkerProfile = async () => {
@@ -72,9 +74,10 @@ function WorkerDashboard() {
                         <p className="text-muted">
                             Update your avaibility Today
                         </p>
-                        <button className="btn btn-success">
+                        <button className="btn btn-success" onClick={() => setShowAvailability(true)}>
                             Update Availability
                         </button>
+                       
                     </div>
                 </div>
                 <div className="col-md-4">
@@ -111,6 +114,24 @@ function WorkerDashboard() {
                                 </button>
                             </div>
                             <WorkerProfile worker={worker} />
+                        </div>
+                    </div>
+                )}
+                {showAvailability && ( <div
+                        className="profile-modal-backdrop"
+                        onClick={() => setShowAvailability(false)}>
+                        <div
+                            className="profile-modal"
+                            onClick={(e) => e.stopPropagation()}>
+                            <div className="modal-header-custom">
+                                <h5>Manage Daily Availability</h5>
+                                <button
+                                    className="close-btn"
+                                    onClick={() => setShowAvailability(false)}>
+                                    &times;
+                                </button>
+                            </div>
+                            <AvailabilityCard />
                         </div>
                     </div>
                 )}

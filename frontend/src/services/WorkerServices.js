@@ -28,3 +28,31 @@ export const updateWorkerProfile = async (token, formData) => {
     return data;
 };
 
+export const getWorkerAvailability = async (token) => {
+    const response = await fetch("http://localhost:5000/api/workers/availability", {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "failed to fetch worker availability");
+    }
+    return data;
+};
+export const updateWorkerAvailability = async (token, status) => {
+    const response = await fetch("http://localhost:5000/api/workers/availability", {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ status })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "failed to update avalability");
+    }
+    return data;
+};
