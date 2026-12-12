@@ -1,0 +1,77 @@
+.worker-profile-card{
+    border-radius:16px;
+    background:#ffffff;
+    transition:transform 0.2s ease;
+}
+.worker-profile-card:hover{
+    transform:translate(-3px);
+}
+.worker-avatar{
+     width:65px;
+     height:65px;
+     border-radius:50%;
+     background:#e8f5e9;
+     color:#2e7d32;
+     display:flex;
+     align-items:center;
+     justify-content:center;
+     font-size:26px;
+     font-weight:bold;
+     flex-shrink:0;
+}
+.profile-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1050;
+    padding: 20px;
+}
+
+.profile-modal {
+    background: white;
+    width: 100%;
+    max-width: 550px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 20px;
+    animation: modalAppear 0.25s ease;
+}
+
+.modal-header-custom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.modal-header-custom h5 {
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+.close-btn {
+    border: none;
+    background: transparent;
+    font-size: 30px;
+    cursor: pointer;
+    color: #555;
+}
+
+.close-btn:hover {
+    color: #d32f2f;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

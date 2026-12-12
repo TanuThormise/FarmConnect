@@ -1,0 +1,76 @@
+import pool from "../config/db.js";
+export const getWorkerProfiles = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const result = await pool.query(`select users.id,users.full_name,users.email,users.phone,
+            users.gender,worker_profiles.village,
+            worker_profiles.work_type,worker_profiles.experience,worker_profiles.daily_wage,
+            worker_profiles.description from users inner join worker_profiles on 
+            users.id=worker_profiles.user_id where users.id=$1`, [userId]);
+        if (result.rows.length == 0) {
+            return res.status(404).json({ message: "worker profile not found" });
+        }
+        return res.status(200).json({
+            message: "Worker profile fetched successfully",
+            worker: result.rows[0]
+        });
+    } catch (error) {
+        console.log("get worker profile error", error.message);
+        return res.status(500).json({ message: "internal server error" });
+    }
+};
+export const updateWorkerProfiles = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const { village, work_type, experience, daily_wage, description } = req.body;
+        if (!village || !work_type || !experience || !daily_wage || !description) {
+            return res.staus(400).json({ message: "all fields are required to fill" });
+        }
+        if (!Number.isInteger(Number(experience)) || Number(experience) < 0 || !Number.isFinite(Number(daily_wage)) || Number(daily_wage) < 0) {
+            return res.status(400).json({
+                message: "invalid experience or daily wage"
+            });
+        }
+        const result = await pool.query(`update worker_profiles set village=$1,work_type=$2,experience=$3,daily_wage=$4,description=$5 where user_id=$6 returning *`, [village.trim(), work_type.trim(), Number(experience), Number(daily_wage), description || null, userId]);
+        if (result.rows.length == 0) {
+            return res.status(404).json({ message: "worker profile not found" });
+        }
+        return res.status(200).json({
+            message: "worker profile updated successfully",
+            worker: result.rows[0]
+        });
+
+    } catch (error) {
+        console.log("update worker error :".error.message);
+        return res.status(500).json({ message: "internal server error" });
+    }
+};
+export const updateAvailability = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const { status } = req.body;
+        if (!["available", "unavailable"].includes(status)) {
+            return res.status(400).json({ message: "invalid availablility status" });
+        }
+        const result = await pool.query(`insert into worker_availability (worker_id,available_date,status) select id,current_date,$1 from workers_profiles where user_id=$2,on conflict (worker_id,available_date) do update set status=excluded_status returning *`, [status, userId]);
+        if (result.rows.length == 0) {
+            return res.status(404).json({ message: "worker not found" });
+        }
+        return res.status(200).json({ message: "Availability updated successfully ", availability: result.rows[0] });
+    } catch (error) {
+        console.log("update availability error", error.message);
+        return res.status(500).json({ message: "internal server error" });
+    }
+};
+export const getAvailability = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const result = await pool.query(`select worker_availability.status,worker_availability.available_date from worker_availability inner join worker_profiles on worker_availability.worker_id=worker_profiles.id where worker_profiles.user_id=$1 and worker_availability.available_date=current_date`, [userId]);
+        return res.status(200).json({ availability: result.rows[0] || null });
+    } catch (error) {
+        console.log("get availability error", error.message);
+        return res.status(500).json({
+            message: "internal server error"
+        });
+    }
+};
