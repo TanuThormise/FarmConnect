@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from 'react';
+import { getWorkerProfile } from "../services/WorkerServices.js";
 import WorkerProfile from '../components/WorkerProfile.jsx';
 function WorkerDashboard() {
     const [worker, setWorker] = useState(null);
@@ -10,16 +11,9 @@ function WorkerDashboard() {
         const fetchWorkerProfile = async () => {
             try {
                 const token = localStorage.getItem("token");
-                const response = await fetch("http://localhost:5000/api/workers/profile",
-                    {
-                        headers: { Authorization: `Bearer ${token}` }
-                    }
-                );
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(data.message || "failed to fetch profile");
-                }
-                setWorker(data.worker);
+                const data = await getWorkerProfile(token);
+                setWorker(data);
+
             } catch (error) {
                 setError(error.message);
             } finally {
@@ -64,12 +58,13 @@ function WorkerDashboard() {
                         <p className="text-muted">
                             Manage your personal and work details.
                         </p>
-                        <button className="btn btn-success"  disabled={loading || !worker} onClick={() => setShowProfile(true)}>
-                           {loading ? "Loading..." : "View Profile"}
+                        <button className="btn btn-success" onClick={() => { console.log("fetch succs"); console.log(worker); setShowProfile(true) }}>
+                            View Profile
                         </button>
-                       
+                        <button className="btn btn-outline-success mt-2" onClick={() => navigate("/edit-worker-profile")}>
+                            Edit Profile
+                        </button>
                     </div>
-
                 </div>
                 <div className="col-md-4">
                     <div className="card shadow-sm p-4">
