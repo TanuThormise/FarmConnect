@@ -56,3 +56,19 @@ export const updateWorkerAvailability = async (token, status) => {
     }
     return data;
 };
+export const getWorkerRequests = async (token) => {
+    const response = await fetch(
+        "http://localhost:5000/api/workers/requests",
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch work requests");
+    }
+    return data;
+};

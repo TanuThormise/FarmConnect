@@ -1,4 +1,4 @@
-import { getWorkerProfiles ,updateWorkerProfiles,getAvailability,updateAvailability,searchAvailableWorkers,createWorkRequest} from "../controller/workerController.js";
+import { getWorkerProfiles, getWorkerRequests ,updateWorkerProfiles,getAvailability,updateAvailability,searchAvailableWorkers,createWorkRequest} from "../controller/workerController.js";
 import express from "express";
 import { verifyToken,allowRoles } from "../middleware/authMiddleware.js";
 const router=express.Router();
@@ -8,4 +8,5 @@ router.get("/availability",verifyToken,allowRoles("worker"),getAvailability);
 router.put("/availability",verifyToken,allowRoles("worker"),updateAvailability); 
 router.get("/search",verifyToken,allowRoles("farmer"),searchAvailableWorkers); 
 router.post("/requests",verifyToken,allowRoles("farmer"),createWorkRequest);
+router.get("/requests",verifyToken,allowRoles("worker"),getWorkerRequests);
 export default router; 

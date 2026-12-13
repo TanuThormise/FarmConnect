@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from 'react';
-import { getWorkerProfile } from "../services/WorkerServices.js";
+import { getWorkerProfile, getWorkerRequests } from "../services/WorkerServices.js";
 import WorkerProfile from '../components/WorkerProfile.jsx';
 import AvailabilityCard from "../components/AvaibilityCard.jsx";
 function WorkerDashboard() {
@@ -9,6 +9,24 @@ function WorkerDashboard() {
     const [error, setError] = useState(null);
     const [showAvailability, setShowAvailability] = useState(false);
     const [showProfile, setShowProfile] = useState(false);
+    const [requests, setRequests] = useState([]);
+    const [requestLoading, setRequestLoading] = useState(true);
+    const [requestError, setRequestError] = useState("");
+    const [showRequests, setShowRequests] = useState(false);
+    useEffect(() => {
+        const fetchRequests = async () => {
+            try {
+                const token = localStorage.getItem("token");
+                const data = await getWorkerRequests(token);
+                setRequests(data.requests);
+            } catch (error) {
+                setRequestError(error.message);
+            } finally {
+                setRequestLoading(false);
+            }
+        };
+        fetchRequests();
+    }, []);
     useEffect(() => {
         const fetchWorkerProfile = async () => {
             try {
@@ -77,7 +95,7 @@ function WorkerDashboard() {
                         <button className="btn btn-success" onClick={() => setShowAvailability(true)}>
                             Update Availability
                         </button>
-                       
+
                     </div>
                 </div>
                 <div className="col-md-4">
@@ -86,7 +104,8 @@ function WorkerDashboard() {
                         <p className="text-muted">
                             View requests received from farmers.
                         </p>
-                        <button className="btn btn-success">
+                        <button className="btn btn-success" onClick={() => setShowRequests(true)}
+                        >
                             View Requests
                         </button>
                     </div>
@@ -117,21 +136,98 @@ function WorkerDashboard() {
                         </div>
                     </div>
                 )}
-                {showAvailability && ( <div
+                {showAvailability && (<div
+                    className="profile-modal-backdrop"
+                    onClick={() => setShowAvailability(false)}>
+                    <div
+                        className="profile-modal"
+                        onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header-custom">
+                            <h5>Manage Daily Availability</h5>
+                            <button
+                                className="close-btn"
+                                onClick={() => setShowAvailability(false)}>
+                                &times;
+                            </button>
+                        </div>
+                        <AvailabilityCard />
+                    </div>
+                </div>
+                )}
+                {showRequests && (
+                    <div
                         className="profile-modal-backdrop"
-                        onClick={() => setShowAvailability(false)}>
+                        onClick={() => setShowRequests(false)}
+                    >
                         <div
                             className="profile-modal"
-                            onClick={(e) => e.stopPropagation()}>
+                            onClick={(e) => e.stopPropagation()}
+                        >
                             <div className="modal-header-custom">
-                                <h5>Manage Daily Availability</h5>
+                                <h5>Incoming Work Requests</h5>
+
                                 <button
                                     className="close-btn"
-                                    onClick={() => setShowAvailability(false)}>
+                                    onClick={() => setShowRequests(false)}
+                                >
                                     &times;
                                 </button>
                             </div>
-                            <AvailabilityCard />
+
+                            <div className="p-3">
+
+                                {requestLoading ? (
+                                    <p>Loading requests...</p>
+
+                                ) : requestError ? (
+                                    <p className="text-danger">{requestError}</p>
+
+                                ) : requests.length === 0 ? (
+                                    <p>No work requests received yet.</p>
+
+                                ) : (
+                                    requests.map((request) => (
+                                        <div
+                                            className="card mb-3 shadow-sm"
+                                            key={request.id}
+                                        >
+                                            <div className="card-body">
+
+                                                <h5>{request.farmer_name}</h5>
+
+                                                <p>
+                                                    <strong>Phone:</strong>{" "}
+                                                    {request.farmer_phone}
+                                                </p>
+
+                                                <p>
+                                                    <strong>Work:</strong>{" "}
+                                                    {request.work_description}
+                                                </p>
+
+                                                <p>
+                                                    <strong>Offered Wage:</strong>{" "}
+                                                    ₹{request.offered_wage}
+                                                </p>
+
+                                                <p>
+                                                    <strong>Work Date:</strong>{" "}
+                                                    {request.work_date?.split("T")[0]}
+                                                </p>
+
+                                                <p>
+                                                    <strong>Status:</strong>{" "}
+                                                    <span className="badge bg-warning text-dark">
+                                                        {request.status}
+                                                    </span>
+                                                </p>
+
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+
+                            </div>
                         </div>
                     </div>
                 )}

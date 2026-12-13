@@ -167,3 +167,37 @@ export const createWorkRequest = async (req, res) => {
         });
     }
 };
+export const getWorkerRequests = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const result = await pool.query(
+            `SELECT
+                work_requests.id,
+                users.full_name AS farmer_name,
+                users.phone AS farmer_phone,
+                work_requests.work_date,
+                work_requests.work_description,
+                work_requests.offered_wage,
+                work_requests.status,
+                work_requests.created_at
+            FROM work_requests
+            INNER JOIN worker_profiles
+                ON work_requests.worker_id = worker_profiles.id
+            INNER JOIN users
+                ON work_requests.farmer_id = users.id
+            WHERE worker_profiles.user_id = $1
+            ORDER BY work_requests.created_at DESC`,
+            [userId]
+        );
+        return res.status(200).json({
+            message: "Work requests fetched successfully",
+            totalRequests: result.rows.length,
+            requests: result.rows
+        });
+    } catch (error) {
+        console.log("Get worker requests error:", error.message);
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+};
