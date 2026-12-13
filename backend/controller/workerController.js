@@ -79,6 +79,7 @@ export const getAvailability = async (req, res) => {
         const result = await pool.query(
             `SELECT
                 users.id,
+                worker_profiles.id AS worker_id,
                 users.full_name,
                 users.phone,
                 users.gender,
@@ -119,6 +120,48 @@ export const getAvailability = async (req, res) => {
         });
     } catch (error) {
         console.log("Search workers error:", error.message);
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+};
+export const createWorkRequest = async (req, res) => {
+    try {
+        const farmerId = req.user.id;
+        const {
+            worker_id,
+            work_date,
+            work_description,
+            offered_wage
+        } = req.body;
+        // Validate required fields
+        if (!worker_id || !work_description || !offered_wage || !work_date) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+        if (!Number.isFinite(Number(offered_wage)) || Number(offered_wage) <= 0) {
+            return res.status(400).json({
+                message: "Invalid offered wage"
+            });
+        }
+        const result = await pool.query(
+            `INSERT INTO work_requests
+            (farmer_id, worker_id, work_date, work_description, offered_wage, status)
+            VALUES ($1, $2, $3, $4, $5, 'pending')
+            RETURNING *`,
+            [ farmerId,
+                worker_id,
+                work_date,
+                work_description.trim(),
+                Number(offered_wage) ]
+        );
+        return res.status(201).json({
+            message: "Work request sent successfully",
+            request: result.rows[0]
+        });
+    } catch (error) {
+        console.log("Create work request error:", error.message);
         return res.status(500).json({
             message: "Internal server error"
         });

@@ -26,3 +26,21 @@ export const getAvailableWorkers = async (token, filters = {}) => {
     return data;
 
 }
+export const sendWorkRequest = async (token, requestData) => {
+    const response = await fetch(
+        "http://localhost:5000/api/workers/requests",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify(requestData)
+        }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to send work request");
+    }
+    return data;
+};

@@ -114,7 +114,7 @@ function FarmerDashboard() {
             ) : (<div className="row">
                 {workers.map((worker) => (
                     <div className="col-lg-4 col-md-6 mb-4" key={worker.id}>
-                        <WorkerCard worker={worker} />
+                        <WorkerCard worker={worker} selectedDate={filters.date} />
                     </div>
                 ))}
             </div>
