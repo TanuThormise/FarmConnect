@@ -62,6 +62,7 @@ function Login() {
                             placeholder="Enter your email"
                             value={formdata.email}
                             onChange={handelChange}
+                            autoComplete="username"
                             required />
                     </div>
                     <div className="mb-3">
@@ -72,6 +73,7 @@ function Login() {
                             placeholder="Enter your password"
                             value={formdata.password}
                             onChange={handelChange}
+                            autoComplete="current-password"
                             required />
                     </div>
                     <button
