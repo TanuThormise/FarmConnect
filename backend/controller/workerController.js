@@ -201,3 +201,111 @@ export const getWorkerRequests = async (req, res) => {
         });
     }
 };
+export const acceptWorkRequest = async (req, res) => {
+    const client = await pool.connect();
+    try {
+        const workerUserId = req.user.id;
+        const { requestId } = req.params;
+        await client.query("BEGIN");
+        // 1. Find the pending request belonging to this worker
+        const requestResult = await client.query(
+            `SELECT
+                wr.id,
+                wr.farmer_id,
+                wr.worker_id,
+                wr.work_date,
+                wr.offered_wage
+             FROM work_requests wr
+             INNER JOIN worker_profiles wp
+                ON wr.worker_id = wp.id
+             WHERE wr.id = $1
+             AND wp.user_id = $2
+             AND wr.status = 'pending'
+             FOR UPDATE OF wr`,
+            [requestId, workerUserId]
+        );
+        if (requestResult.rows.length === 0) {
+            await client.query("ROLLBACK");
+            return res.status(404).json({
+                message: "Pending request not found"
+            });
+        }
+        const request = requestResult.rows[0];
+        // 2. Update request status
+        await client.query(
+            `UPDATE work_requests
+             SET status = 'accepted'
+             WHERE id = $1`,
+            [requestId]
+        );
+        // 3. Create confirmed booking
+        await client.query(
+            `INSERT INTO bookings
+            (request_id, farmer_id, worker_id, booking_date, agreed_wage, status)
+            VALUES ($1, $2, $3, $4, $5, 'confirmed')`,
+            [
+                request.id,
+                request.farmer_id,
+                request.worker_id,
+                request.work_date,
+                request.offered_wage
+            ]
+        );
+        await client.query(
+    `INSERT INTO worker_availability
+    (worker_id, available_date, status)
+    VALUES ($1, $2, 'unavailable')
+    ON CONFLICT (worker_id, available_date)
+    DO UPDATE SET status = 'unavailable'`,
+    [request.worker_id, request.work_date]
+);
+        // 4. Save both operations
+        await client.query("COMMIT");
+        return res.status(200).json({
+            message: "Work request accepted successfully"
+        });
+    } catch (error) {
+        await client.query("ROLLBACK");
+        console.log("Accept work request error:", error.message);
+        if (error.code === "23505") {
+            return res.status(409).json({
+                message: "You already have a confirmed booking for this date."
+            });
+        }
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    } finally {
+        client.release();
+    }
+};
+export const rejectWorkRequest = async (req, res) => {
+    try {
+        const workerUserId = req.user.id;
+        const { requestId } = req.params;
+        const result = await pool.query(
+            `UPDATE work_requests AS wr
+             SET status = 'rejected'
+             FROM worker_profiles AS wp
+             WHERE wr.worker_id = wp.id
+             AND wp.user_id = $1
+             AND wr.id = $2
+             AND wr.status = 'pending'
+             RETURNING wr.id`,
+            [workerUserId, requestId]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                message: "Pending request not found"
+            });
+        }
+        return res.status(200).json({
+            message: "Work request rejected successfully"
+        });
+    } catch (error) {
+        console.log("Reject work request error:", error.message);
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+};

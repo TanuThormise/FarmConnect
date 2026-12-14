@@ -72,3 +72,36 @@ export const getWorkerRequests = async (token) => {
     }
     return data;
 };
+export const acceptWorkRequest = async (token, requestId) => {
+    const response = await fetch(
+        `http://localhost:5000/api/workers/requests/${requestId}/accept`,
+        {
+            method: "PATCH",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to accept request");
+    }
+    return data;
+};
+export const rejectWorkRequest = async (token, requestId) => {
+    const response = await fetch(
+        `http://localhost:5000/api/workers/requests/${requestId}/reject`,
+        {
+            method: "PATCH",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to reject request");
+    }
+    return data;
+};

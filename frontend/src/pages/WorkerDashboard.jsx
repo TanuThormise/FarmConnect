@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from 'react';
-import { getWorkerProfile, getWorkerRequests } from "../services/WorkerServices.js";
+import { getWorkerProfile, rejectWorkRequest, getWorkerRequests, acceptWorkRequest } from "../services/WorkerServices.js";
 import WorkerProfile from '../components/WorkerProfile.jsx';
 import AvailabilityCard from "../components/AvaibilityCard.jsx";
 function WorkerDashboard() {
@@ -27,6 +27,39 @@ function WorkerDashboard() {
         };
         fetchRequests();
     }, []);
+    const handleAcceptRequest = async (requestId) => {
+        try {
+            const token = localStorage.getItem("token");
+            const data = await acceptWorkRequest(token, requestId);
+            alert(data.message);
+            // Update the request status in React
+            setRequests((prevRequests) =>
+                prevRequests.map((request) =>
+                    request.id === requestId
+                        ? { ...request, status: "accepted" }
+                        : request
+                )
+            );
+        } catch (error) {
+            alert(error.message);
+        }
+    };
+    const handleRejectRequest = async (requestId) => {
+        try {
+            const token = localStorage.getItem("token");
+            const data = await rejectWorkRequest(token, requestId);
+            alert(data.message);
+            setRequests((prevRequests) =>
+                prevRequests.map((request) =>
+                    request.id === requestId
+                        ? { ...request, status: "rejected" }
+                        : request
+                )
+            );
+        } catch (error) {
+            alert(error.message);
+        }
+    };
     useEffect(() => {
         const fetchWorkerProfile = async () => {
             try {
@@ -221,6 +254,22 @@ function WorkerDashboard() {
                                                         {request.status}
                                                     </span>
                                                 </p>
+                                                {request.status === "pending" && (
+                                                    <div className="d-flex gap-2 mt-3">
+                                                        <button
+                                                            className="btn btn-success"
+                                                            onClick={() => handleAcceptRequest(request.id)}>
+                                                            Accept
+                                                        </button>
+
+                                                        <button
+                                                            className="btn btn-danger"
+                                                            onClick={() => handleRejectRequest(request.id)}>
+                                                        
+                                                            Reject
+                                                        </button>
+                                                    </div>
+                                                )}
 
                                             </div>
                                         </div>
