@@ -24,7 +24,7 @@ export const updateWorkerProfiles = async (req, res) => {
         const userId = req.user.id;
         const { village, work_type, experience, daily_wage, description } = req.body;
         if (!village || !work_type || !experience || !daily_wage || !description) {
-            return res.staus(400).json({ message: "all fields are required to fill" });
+            return res.status(400).json({ message: "all fields are required to fill" });
         }
         if (!Number.isInteger(Number(experience)) || Number(experience) < 0 || !Number.isFinite(Number(daily_wage)) || Number(daily_wage) < 0) {
             return res.status(400).json({
@@ -66,52 +66,52 @@ export const getAvailability = async (req, res) => {
     try {
         const userId = req.user.id;
         const result = await pool.query(`select worker_availability.status,worker_availability.available_date from worker_availability inner join worker_profiles on worker_availability.worker_id=worker_profiles.id where worker_profiles.user_id=$1 and worker_availability.available_date=current_date`, [userId]);
-        return res.status(200).json({ availability: result.rows[0] || { status: "Unavailable" } });
+        return res.status(200).json({ availability: result.rows[0] || { status: "available" } });
     } catch (error) {
         console.log("get availability error", error.message);
         return res.status(500).json({
             message: "internal server error"
         });
     }
-}; export const searchAvailableWorkers = async (req, res) => {
+};
+export const searchAvailableWorkers = async (req, res) => {
     try {
         const { date, village, gender, work_type } = req.query;
         const result = await pool.query(
             `SELECT
-                users.id,
-                worker_profiles.id AS worker_id,
-                users.full_name,
-                users.phone,
-                users.gender,
-                worker_profiles.village,
-                worker_profiles.work_type,
-                worker_profiles.experience,
-                worker_profiles.daily_wage,
-                worker_profiles.description,
-                worker_availability.available_date
-            FROM users
-            INNER JOIN worker_profiles
-                ON users.id = worker_profiles.user_id
-            INNER JOIN worker_availability
-                ON worker_profiles.id = worker_availability.worker_id
-            WHERE
-                worker_availability.available_date =
-                    COALESCE($1::date, CURRENT_DATE)
-                AND worker_availability.status = 'available'
-                AND ($2::text IS NULL OR
-                    LOWER(worker_profiles.village) = LOWER($2))
-                AND ($3::text IS NULL OR $3 = 'Both' OR
-                    LOWER(users.gender) = LOWER($3))
-                AND ($4::text IS NULL OR
-                    LOWER(worker_profiles.work_type) = LOWER($4))
-                AND NOT EXISTS (
-                    SELECT 1
-                    FROM bookings
-                    WHERE bookings.worker_id = worker_profiles.id
-                    AND bookings.booking_date =
-                        worker_availability.available_date
-                    AND bookings.status = 'confirmed' )
-            ORDER BY worker_profiles.daily_wage ASC`,
+    users.id,
+    worker_profiles.id AS worker_id,
+    users.full_name,
+    users.phone,
+    users.gender,
+    worker_profiles.village,
+    worker_profiles.work_type,
+    worker_profiles.experience,
+    worker_profiles.daily_wage,
+    worker_profiles.description,
+    COALESCE(worker_availability.available_date, COALESCE($1::date, CURRENT_DATE)) AS available_date
+FROM users
+INNER JOIN worker_profiles
+    ON users.id = worker_profiles.user_id
+LEFT JOIN worker_availability
+    ON worker_profiles.id = worker_availability.worker_id
+    AND worker_availability.available_date = COALESCE($1::date, CURRENT_DATE)
+WHERE   users.role = 'worker' AND 
+    COALESCE(worker_availability.status, 'available') = 'available'
+    AND ($2::text IS NULL OR
+        LOWER(worker_profiles.village) = LOWER($2))
+    AND ($3::text IS NULL OR $3 = 'Both' OR
+        LOWER(users.gender) = LOWER($3))
+    AND ($4::text IS NULL OR
+        LOWER(worker_profiles.work_type) = LOWER($4))
+    AND NOT EXISTS (
+        SELECT 1
+        FROM bookings
+        WHERE bookings.worker_id = worker_profiles.id
+        AND bookings.booking_date = COALESCE($1::date, CURRENT_DATE)
+        AND bookings.status = 'confirmed'
+    )
+ORDER BY worker_profiles.daily_wage ASC`,
             [date || null, village || null, gender && gender !== "Both" ? gender : null, work_type || null]);
         return res.status(200).json({
             message: "Available workers fetched successfully",
@@ -150,11 +150,11 @@ export const createWorkRequest = async (req, res) => {
             (farmer_id, worker_id, work_date, work_description, offered_wage, status)
             VALUES ($1, $2, $3, $4, $5, 'pending')
             RETURNING *`,
-            [ farmerId,
+            [farmerId,
                 worker_id,
                 work_date,
                 work_description.trim(),
-                Number(offered_wage) ]
+                Number(offered_wage)]
         );
         return res.status(201).json({
             message: "Work request sent successfully",
@@ -186,7 +186,12 @@ export const getWorkerRequests = async (req, res) => {
             INNER JOIN users
                 ON work_requests.farmer_id = users.id
             WHERE worker_profiles.user_id = $1
-            ORDER BY work_requests.created_at DESC`,
+            AND work_requests.work_date = CURRENT_DATE
+            ORDER BY work_requests.created_at DESC
+            CASE
+                WHEN work_requests.status = 'accepted' THEN users.phone
+            ELSE NULL
+                END AS farmer_phone,`,
             [userId]
         );
         return res.status(200).json({
@@ -252,13 +257,13 @@ export const acceptWorkRequest = async (req, res) => {
             ]
         );
         await client.query(
-    `INSERT INTO worker_availability
+            `INSERT INTO worker_availability
     (worker_id, available_date, status)
     VALUES ($1, $2, 'unavailable')
     ON CONFLICT (worker_id, available_date)
     DO UPDATE SET status = 'unavailable'`,
-    [request.worker_id, request.work_date]
-);
+            [request.worker_id, request.work_date]
+        );
         // 4. Save both operations
         await client.query("COMMIT");
         return res.status(200).json({

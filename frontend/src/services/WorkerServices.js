@@ -79,11 +79,9 @@ export const acceptWorkRequest = async (token, requestId) => {
             method: "PATCH",
             headers: {
                 Authorization: `Bearer ${token}`
-            }
-        }
+            }}
     );
     const data = await response.json();
-
     if (!response.ok) {
         throw new Error(data.message || "Failed to accept request");
     }
@@ -96,8 +94,7 @@ export const rejectWorkRequest = async (token, requestId) => {
             method: "PATCH",
             headers: {
                 Authorization: `Bearer ${token}`
-            }
-        }
+            }  }
     );
     const data = await response.json();
     if (!response.ok) {

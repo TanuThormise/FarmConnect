@@ -1,10 +1,27 @@
 import { useState, useEffect } from "react";
-import { getAvailableWorkers } from "../services/FarmerService.js";
+import { getAvailableWorkers, getFarmerRequests } from "../services/FarmerService.js";
 import WorkerCard from "../components/WorkerCard.jsx";
 function FarmerDashboard() {
     const [workers, setWorkers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [requests, setRequests] = useState([]);
+    const [showRequests, setShowRequests] = useState(false);
+    const [loadingRequests, setLoadingRequests] = useState(false);
+    const [requestError, setRequestError] = useState("");
+    const fetchFarmerRequests = async () => {
+        try {
+            setLoadingRequests(true);
+            setRequestError("");
+            const token = localStorage.getItem("token");
+            const data = await getFarmerRequests(token);
+            setRequests(data.requests);
+        } catch (error) {
+            setRequestError(error.message);
+        } finally {
+            setLoadingRequests(false);
+        }
+    };
     const [filters, setFilters] = useState({
         village: "",
         date: "",
@@ -45,7 +62,6 @@ function FarmerDashboard() {
         };
         fetchWorkers();
     }, []);
-
     return (
         <div className="container mt-4">
             <h2>Find Agricultural Workers</h2>
@@ -94,7 +110,6 @@ function FarmerDashboard() {
                         placeholder="e.g. Harvesting"
                         value={filters.work_type}
                         onChange={handleChange} />
-
                 </div>
                 <div className="mt-3 mb-4">
                     <button
@@ -103,6 +118,64 @@ function FarmerDashboard() {
                         disabled={loading}>
                         {loading ? "Searching..." : "Search Workers"}
                     </button>
+                    <button
+                        className="btn btn-success m-3"
+                        onClick={() => {
+                            setShowRequests(true);
+                            fetchFarmerRequests();
+                        }}>
+                        My Requests
+                    </button>
+                    {showRequests && (
+                        <div className="container mt-4">
+                            <h3 className="mb-3">My Requests</h3>
+
+                            {loadingRequests && <p>Loading requests...</p>}
+
+                            {requestError && (
+                                <p className="text-danger">{requestError}</p>
+                            )}
+
+                            {!loadingRequests && !requestError && requests.length === 0 && (
+                                <p>You haven't sent any requests yet.</p>
+                            )}
+
+                            <div className="row">
+                                {requests.map((request) => (
+                                    <div className="col-md-4 mb-3" key={request.id}>
+                                        <div className="card shadow-sm h-100">
+                                            <div className="card-body">
+                                                <h5>{request.worker_name}</h5>
+
+                                                <p>Village: {request.village}</p>
+                                                <p>Work Date: {request.work_date}</p>
+                                                <p>Description: {request.work_description}</p>
+                                                <p>Offered Wage: ₹{request.offered_wage}</p>
+
+                                                <p>
+                                                    Status:
+                                                    <span className={`badge ms-2 ${request.status === "accepted"
+                                                        ? "bg-success"
+                                                        : request.status === "rejected"
+                                                            ? "bg-danger"
+                                                            : "bg-warning text-dark"
+                                                        }`}>
+                                                        {request.status}
+
+                                                    </span>
+                                                </p>
+                                                {request.status === "accepted" && request.worker_phone && (
+                                                    <p className="mt-3">
+                                                        <strong>Worker Phone:</strong> {request.worker_phone}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
             {loading ? (
@@ -118,6 +191,8 @@ function FarmerDashboard() {
                     </div>
                 ))}
             </div>
-            )} </div>);
+            )}
+
+        </div>);
 }
 export default FarmerDashboard;

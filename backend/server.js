@@ -4,6 +4,7 @@ import cors from 'cors';
 import pool from "./config/db.js";
 import authRoute from "./routes/authRoute.js";
 import workerRoute from "./routes/workerRoute.js";
+import farmerRoute from "./routes/farmerRoutes.js";
 dotenv.config();
 const app=express();
 app.use(cors({
@@ -20,6 +21,7 @@ pool.query("SELECT NOW()")
    })
 app.use("/api/auth",authRoute);
 app.use("/api/workers",workerRoute);
+app.use("/api/farmers",farmerRoute);
 const PORT=process.env.PORT || 5000;
 app.listen(PORT,()=>{
     console.log("app running on ",PORT);

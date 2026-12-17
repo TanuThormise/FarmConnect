@@ -66,7 +66,6 @@ function WorkerDashboard() {
                 const token = localStorage.getItem("token");
                 const data = await getWorkerProfile(token);
                 setWorker(data);
-
             } catch (error) {
                 setError(error.message);
             } finally {
@@ -128,7 +127,6 @@ function WorkerDashboard() {
                         <button className="btn btn-success" onClick={() => setShowAvailability(true)}>
                             Update Availability
                         </button>
-
                     </div>
                 </div>
                 <div className="col-md-4">
@@ -137,20 +135,9 @@ function WorkerDashboard() {
                         <p className="text-muted">
                             View requests received from farmers.
                         </p>
-                        <button className="btn btn-success" onClick={() => setShowRequests(true)}
-                        >
+                        <button className="btn btn-success" onClick={() => setShowRequests(true)}>
+                        
                             View Requests
-                        </button>
-                    </div>
-                </div>
-                <div className="col-md-4">
-                    <div className="card shadow-sm p-4">
-                        <h5>My Bookings</h5>
-                        <p className="text-muted">
-                            Track your confirmed work bookings.
-                        </p>
-                        <button className="btn btn-success">
-                            View Bookings
                         </button>
                     </div>
                 </div>
@@ -159,7 +146,7 @@ function WorkerDashboard() {
 
                         <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
                             <div className="modal-header-custom">
-                                <h5> My Worker Profile</h5>
+                                <h5> My Worker Profile </h5>
                                 <button
                                     className="close-btn"
                                     onClick={() => setShowProfile(false)}>                                    &times;
@@ -190,64 +177,48 @@ function WorkerDashboard() {
                 {showRequests && (
                     <div
                         className="profile-modal-backdrop"
-                        onClick={() => setShowRequests(false)}
-                    >
+                        onClick={() => setShowRequests(false)}>
                         <div
                             className="profile-modal"
-                            onClick={(e) => e.stopPropagation()}
-                        >
+                            onClick={(e) => e.stopPropagation()}>                       
                             <div className="modal-header-custom">
                                 <h5>Incoming Work Requests</h5>
-
                                 <button
                                     className="close-btn"
-                                    onClick={() => setShowRequests(false)}
-                                >
+                                    onClick={() => setShowRequests(false)}>                                
                                     &times;
                                 </button>
                             </div>
-
                             <div className="p-3">
-
                                 {requestLoading ? (
                                     <p>Loading requests...</p>
-
                                 ) : requestError ? (
                                     <p className="text-danger">{requestError}</p>
-
                                 ) : requests.length === 0 ? (
                                     <p>No work requests received yet.</p>
-
                                 ) : (
                                     requests.map((request) => (
                                         <div
                                             className="card mb-3 shadow-sm"
-                                            key={request.id}
-                                        >
+                                            key={request.id}>                                    
                                             <div className="card-body">
-
                                                 <h5>{request.farmer_name}</h5>
-
                                                 <p>
                                                     <strong>Phone:</strong>{" "}
                                                     {request.farmer_phone}
                                                 </p>
-
                                                 <p>
                                                     <strong>Work:</strong>{" "}
                                                     {request.work_description}
                                                 </p>
-
                                                 <p>
                                                     <strong>Offered Wage:</strong>{" "}
                                                     ₹{request.offered_wage}
                                                 </p>
-
                                                 <p>
                                                     <strong>Work Date:</strong>{" "}
                                                     {request.work_date?.split("T")[0]}
                                                 </p>
-
                                                 <p>
                                                     <strong>Status:</strong>{" "}
                                                     <span className="badge bg-warning text-dark">
@@ -261,21 +232,17 @@ function WorkerDashboard() {
                                                             onClick={() => handleAcceptRequest(request.id)}>
                                                             Accept
                                                         </button>
-
                                                         <button
                                                             className="btn btn-danger"
-                                                            onClick={() => handleRejectRequest(request.id)}>
-                                                        
+                                                            onClick={() => handleRejectRequest(request.id)}>                                                    
                                                             Reject
                                                         </button>
                                                     </div>
                                                 )}
-
                                             </div>
                                         </div>
                                     ))
                                 )}
-
                             </div>
                         </div>
                     </div>

@@ -44,3 +44,19 @@ export const sendWorkRequest = async (token, requestData) => {
     }
     return data;
 };
+export const getFarmerRequests = async (token) => {
+    const response = await fetch(
+        "http://localhost:5000/api/farmers/requests",
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch requests");
+    }
+    return data;
+};
