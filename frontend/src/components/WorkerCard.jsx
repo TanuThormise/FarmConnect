@@ -53,26 +53,63 @@ function WorkerCard({ worker, selectedDate }) {
     };
     return (
         <>
-            <div className="card shadow-sm mb-3">
-                <div className="card-body">
-                    <h5 className="card-title">
-                        {worker.full_name}
-                    </h5>
-                    <p><strong>Village:</strong> {worker.village}</p>
-                    <p><strong>Gender:</strong> {worker.gender}</p>
-                    <p><strong>Work Type:</strong> {worker.work_type}</p>
-                    <p><strong>Experience:</strong> {worker.experience} years</p>
-                    <p><strong>Daily Wage:</strong> ₹{worker.daily_wage}</p>
-                    <p>{worker.description}</p>
-                    <button
-                        className="btn btn-success"
-                        onClick={() => setShowProfile(true)}>
-
-                        View Profile
-                    </button>
-                    <button className="btn btn-success m-2" onClick={() => setShowRequest(true)}>
-                        Send Request
-                    </button>
+            <div className="card border-0 shadow-sm rounded-4 h-100 worker-card">
+                <div className="card-body p-4">
+                    <div className="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <div className="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold mb-3"
+                                style={{ width: "55px", height: "55px", fontSize: "22px" }}>
+                                {worker.full_name?.charAt(0).toUpperCase()}
+                            </div>
+                            <h5 className="fw-bold mb-1">
+                                {worker.full_name}
+                            </h5>
+                            <p className="text-muted small mb-0">
+                                📍 {worker.village}
+                            </p>
+                        </div>
+                        <span className="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                            Available
+                        </span>
+                    </div>
+                    <hr />
+                    <div className="row g-3 mb-3">
+                        <div className="col-6">
+                            <small className="text-muted">Work Type</small>
+                            <p className="fw-semibold mb-0">{worker.work_type}</p>
+                        </div>
+                        <div className="col-6">
+                            <small className="text-muted">Gender</small>
+                            <p className="fw-semibold mb-0">{worker.gender}</p>
+                        </div>
+                        <div className="col-6">
+                            <small className="text-muted">Experience</small>
+                            <p className="fw-semibold mb-0">
+                                {worker.experience} years
+                            </p>
+                        </div>
+                        <div className="col-6">
+                            <small className="text-muted">Daily Wage</small>
+                            <p className="fw-bold text-success mb-0">
+                                ₹{worker.daily_wage}
+                            </p>
+                        </div>
+                    </div>
+                    <p className="text-muted small">
+                        {worker.description}
+                    </p>
+                    <div className="d-flex gap-2 mt-4">
+                        <button
+                            className="btn btn-outline-success flex-fill"
+                            onClick={() => setShowProfile(true)}>
+                            View Profile
+                        </button>
+                        <button
+                            className="btn btn-success flex-fill"
+                            onClick={() => setShowRequest(true)}>
+                            Send Request
+                        </button>
+                    </div>
                 </div>
             </div>
             {showProfile && (
@@ -169,7 +206,7 @@ function WorkerCard({ worker, selectedDate }) {
                                 <button
                                     className="btn btn-primary"
                                     onClick={handleSubmit}
-                                    disabled={submitting}>                              
+                                    disabled={submitting}>
                                     {submitting ? "Sending..." : "Submit Request"}
                                 </button>
                             </div>

@@ -167,9 +167,11 @@ export const createWorkRequest = async (req, res) => {
         });
     }
 };
+
 export const getWorkerRequests = async (req, res) => {
     try {
         const userId = req.user.id;
+
         const result = await pool.query(
             `SELECT
                 work_requests.id,
@@ -187,25 +189,25 @@ export const getWorkerRequests = async (req, res) => {
                 ON work_requests.farmer_id = users.id
             WHERE worker_profiles.user_id = $1
             AND work_requests.work_date = CURRENT_DATE
-            ORDER BY work_requests.created_at DESC
-            CASE
-                WHEN work_requests.status = 'accepted' THEN users.phone
-            ELSE NULL
-                END AS farmer_phone,`,
+            ORDER BY work_requests.created_at DESC`,
             [userId]
         );
+
         return res.status(200).json({
             message: "Work requests fetched successfully",
             totalRequests: result.rows.length,
             requests: result.rows
         });
+
     } catch (error) {
         console.log("Get worker requests error:", error.message);
+
         return res.status(500).json({
             message: "Internal server error"
         });
     }
 };
+
 export const acceptWorkRequest = async (req, res) => {
     const client = await pool.connect();
     try {
@@ -289,15 +291,9 @@ export const rejectWorkRequest = async (req, res) => {
         const workerUserId = req.user.id;
         const { requestId } = req.params;
         const result = await pool.query(
-            `UPDATE work_requests AS wr
-             SET status = 'rejected'
+            `UPDATE work_requests AS wr SET status = 'rejected'
              FROM worker_profiles AS wp
-             WHERE wr.worker_id = wp.id
-             AND wp.user_id = $1
-             AND wr.id = $2
-             AND wr.status = 'pending'
-             RETURNING wr.id`,
-            [workerUserId, requestId]
+             WHERE wr.worker_id = wp.id AND wp.user_id = $1 AND wr.id = $2 AND wr.status = 'pending' RETURNING wr.id`,[workerUserId, requestId]
         );
         if (result.rows.length === 0) {
             return res.status(404).json({
