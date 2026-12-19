@@ -1,5 +1,6 @@
+const API_URL = import.meta.env.VITE_API_URL;
 export const getWorkerProfile = async (token) => {
-    const response = await fetch("http://localhost:5000/api/workers/profile", {
+    const response = await fetch(`${API_URL}/api/workers/profile`, {
         method: "GET",
         headers: {
             Authorization: `Bearer ${token}`
@@ -13,7 +14,7 @@ export const getWorkerProfile = async (token) => {
     return data.worker;
 };
 export const updateWorkerProfile = async (token, formData) => {
-    const response = await fetch("http://localhost:5000/api/workers/profile", {
+    const response = await fetch(`${API_URL}/api/workers/profile`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -29,7 +30,7 @@ export const updateWorkerProfile = async (token, formData) => {
 };
 
 export const getWorkerAvailability = async (token) => {
-    const response = await fetch("http://localhost:5000/api/workers/availability", {
+    const response = await fetch(`${API_URL}/api/workers/availability`, {
         method: "GET",
         headers: {
             Authorization: `Bearer ${token}`
@@ -42,7 +43,7 @@ export const getWorkerAvailability = async (token) => {
     return data;
 };
 export const updateWorkerAvailability = async (token, status) => {
-    const response = await fetch("http://localhost:5000/api/workers/availability", {
+    const response = await fetch(`${API_URL}/api/workers/availability`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -58,7 +59,7 @@ export const updateWorkerAvailability = async (token, status) => {
 };
 export const getWorkerRequests = async (token) => {
     const response = await fetch(
-        "http://localhost:5000/api/workers/requests",
+        `${API_URL}/api/workers/requests`,
         {
             method: "GET",
             headers: {
@@ -74,7 +75,7 @@ export const getWorkerRequests = async (token) => {
 };
 export const acceptWorkRequest = async (token, requestId) => {
     const response = await fetch(
-        `http://localhost:5000/api/workers/requests/${requestId}/accept`,
+        `${API_URL}/api/workers/requests/${requestId}/accept`,
         {
             method: "PATCH",
             headers: {
@@ -89,7 +90,7 @@ export const acceptWorkRequest = async (token, requestId) => {
 };
 export const rejectWorkRequest = async (token, requestId) => {
     const response = await fetch(
-        `http://localhost:5000/api/workers/requests/${requestId}/reject`,
+        `${API_URL}/api/workers/requests/${requestId}/reject`,
         {
             method: "PATCH",
             headers: {

@@ -1,3 +1,4 @@
+const API_URL = import.meta.env.VITE_API_URL;
 export const getAvailableWorkers = async (token, filters = {}) => {
     const queryParams = new URLSearchParams;
     if (filters.date) {
@@ -13,7 +14,7 @@ export const getAvailableWorkers = async (token, filters = {}) => {
     if (filters.work_type) {
         queryParams.append("work_type", filters.work_type);
     }
-    const response = await fetch(`http://localhost:5000/api/workers/search?${queryParams.toString()}`, {
+    const response = await fetch(`${API_URL}/api/workers/search?${queryParams.toString()}`, {
         method: "GET",
         headers: {
             Authorization: `Bearer ${token}`
@@ -28,7 +29,7 @@ export const getAvailableWorkers = async (token, filters = {}) => {
 }
 export const sendWorkRequest = async (token, requestData) => {
     const response = await fetch(
-        "http://localhost:5000/api/workers/requests",
+        `${API_URL}/api/workers/requests`,
         {
             method: "POST",
             headers: {
@@ -46,7 +47,7 @@ export const sendWorkRequest = async (token, requestData) => {
 };
 export const getFarmerRequests = async (token) => {
     const response = await fetch(
-        "http://localhost:5000/api/farmers/requests",
+        `${API_URL}/api/farmers/requests`,
         {
             method: "GET",
             headers: {
